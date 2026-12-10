@@ -1,14 +1,10 @@
-import StrategicThinkingPage, { StrategicThinkingFeature, StrategicThinkingStart, StrategicThinkingDownload, StrategicThinkingLicense } from "./pages/StrategicThinking";
+import StrategicThinkingPage, { StrategicThinkingStart, StrategicThinkingDownload, StrategicThinkingLicense } from "./pages/StrategicThinking";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import AnnouncementBar from "./components/sections/AnnouncementBar";
 import Navbar from "./components/sections/Navbar";
 import Hero from "./components/sections/Hero";
-import CoverMarquee from "./components/sections/CoverMarquee";
 import Approach from "./components/sections/Approach";
-import JournalGrid from "./components/sections/JournalGrid";
-import FeaturedJournal from "./components/sections/FeaturedJournal";
-import WhySection from "./components/sections/WhySection";
 import AppSection from "./components/sections/AppSection";
 import Newsletter from "./components/sections/Newsletter";
 import BookUpdates from "./components/sections/BookUpdates";
@@ -38,15 +34,15 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
       <main id="main-content" className={home ? "" : "pt-40 sm:pt-44"}>
         {home ? <>
         <Hero />
-        <StrategicThinkingFeature />
-        <CoverMarquee />
-        <Approach />
-        <JournalGrid />
-        <BookUpdates />
-        <FeaturedJournal />
-        <WhySection />
         <AppSection />
         <section className="container-page py-16"><div className="mb-8"><h2 className="font-serif text-4xl">Tools for your business</h2><p className="mt-4 text-charcoal-muted">Explore the apps and their current availability.</p></div><AppsGrid /></section>
+        <section id="journals" className="container-page scroll-mt-32 py-12">
+          <h2 className="font-serif text-3xl text-ink">Business Bloom began on paper</h2>
+          <p className="my-4 max-w-2xl leading-relaxed text-charcoal">The books and journals gave Business Bloom its structure. The Research Journal holds what you learn. The Business Journal gives you a place to record what you decide, what you try and what happens next. We’re building that same sequence into Business Bloom.</p>
+          <a href="/books" className="font-semibold text-ink underline underline-offset-4">Explore the books and journals</a>
+        </section>
+        <Approach />
+        <BookUpdates />
         <AboutMarc />
         <Newsletter />
         </> : path === "/strategic-thinking" ? <StrategicThinkingPage/> : path === "/strategic-thinking/start" ? <StrategicThinkingStart/> : path === "/strategic-thinking/download" ? <StrategicThinkingDownload/> : path === "/strategic-thinking/license" ? <StrategicThinkingLicense/> : resources[path] ? <ResourcePage resource={resources[path]}/> : journal ? <BookPage journal={journal}/> : app ? <AppPage app={app}/> : path === "/books" ? <BooksPage/> : path === "/apps" ? <AppsPage/> : path === "/about-the-author" ? <AuthorPage/> : path === "/approach" ? <><div className="container-page"><Intro label="The method" title="Knowledge. Understanding. Wisdom. Evaluation."><p>One repeatable way to gather what matters, understand it, act and learn.</p></Intro></div><Approach/></> : <div className="container-page pb-20"><Intro label="Page not found" title="Let’s find your next page."><a href="/books" className="btn-primary">Explore the books</a></Intro></div>}

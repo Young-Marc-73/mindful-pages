@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Menu, X, ShoppingBag } from "lucide-react";
+import { Menu, X, Download } from "lucide-react";
 import Quill from "../brand/Quill";
 import { cn } from "../../lib/utils";
 
 const links = [
-  { label: "AI Thinking System", href: "/strategic-thinking" },
+  { label: "Skills & Plugins", href: "/#skills-and-plugins" },
   { label: "Books & Journals", href: "/books" },
   { label: "Our Approach", href: "/approach" },
   { label: "Apps", href: "/apps" },
@@ -65,11 +65,11 @@ export default function Navbar({ barVisible = false }) {
         {/* CTA */}
         <div className="flex items-center gap-2">
           <a
-            href="/books"
+            href="/photo-guide.pdf"
             className="btn-gold hidden px-5 py-2.5 text-sm sm:inline-flex"
           >
-            <ShoppingBag className="h-4 w-4" />
-            Explore the books
+            <Download className="h-4 w-4" />
+            Free photo guide
           </a>
           <button
             onClick={() => setOpen((v) => !v)}
@@ -102,8 +102,8 @@ export default function Navbar({ barVisible = false }) {
                 {l.label}
               </a>
             ))}
-            <a href="/books" onClick={() => setOpen(false)} className="btn-gold mt-1 w-full">
-              <ShoppingBag className="h-4 w-4" /> Explore the books
+            <a href="/photo-guide.pdf" onClick={() => setOpen(false)} className="btn-gold mt-1 w-full">
+              <Download className="h-4 w-4" /> Free photo guide
             </a>
           </motion.div>
         )}
