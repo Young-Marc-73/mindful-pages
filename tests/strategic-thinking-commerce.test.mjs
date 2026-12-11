@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, readdir } from 'node:fs/promises';
 import Stripe from 'stripe';
-import { settings, createCheckout, retrieveDownload, recordFulfillment, assertPaidSession, checkReady, ZIP_KEY, PRODUCT, RELEASE, TERMS, AccessError } from '../netlify/lib/strategic-thinking.mjs';
+import { settings, createCheckout, retrieveDownload, recordFulfillment, assertPaidSession, checkReady, ZIP_KEY, PRODUCT, RELEASE, TERMS, AccessError, storageNames, seedQaArchive, runtimeEnv } from '../netlify/lib/strategic-thinking.mjs';
 import webhook from '../netlify/functions/strategic-thinking-webhook.mjs';
+import {workforceBuilder} from '../src/commerce/strategicThinking.js';
 const env={STRATEGIC_THINKING_ENABLED:'true',STRATEGIC_THINKING_MODE:'test',STRIPE_SECRET_KEY:'sk_test_FAKE_FOR_UNIT_TESTS_ONLY',STRATEGIC_THINKING_PRICE_ID:'price_example123',STRIPE_WEBHOOK_SECRET:'whsec_FAKE_FOR_UNIT_TESTS_ONLY',STRATEGIC_THINKING_ORIGIN:'https://test.example'};
 const config=settings(env);
 const zipBytes=Buffer.from('PK\x03\x04FAKE_TEST_BYTES');
@@ -16,7 +17,7 @@ const expectError=(fn,status)=>assert.rejects(fn,e=>e instanceof AccessError&&e.
 
 test('checkout stays closed when configuration is disabled or inconsistent',()=>{
  for(const changes of [{STRIPE_SECRET_KEY:''},{STRATEGIC_THINKING_PRICE_ID:''},{STRIPE_WEBHOOK_SECRET:''},{STRATEGIC_THINKING_MODE:'live'},{STRATEGIC_THINKING_ORIGIN:'https://test.example/path'},{STRATEGIC_THINKING_ORIGIN:'http://untrusted.example'}])assert.throws(()=>settings({...env,...changes}),AccessError);
- assert.equal(settings({...env,STRATEGIC_THINKING_MODE:'live',STRIPE_SECRET_KEY:'rk_live_FAKE_FOR_UNIT_TESTS_ONLY',STRATEGIC_THINKING_ORIGIN:'https://mindfulpages.app'}).mode,'live');
+ assert.equal(settings({...env,CONTEXT:'production',STRATEGIC_THINKING_MODE:'live',STRIPE_SECRET_KEY:'rk_live_FAKE_FOR_UNIT_TESTS_ONLY',STRATEGIC_THINKING_ORIGIN:'https://mindfulpages.app'}).mode,'live');
 });
 test('checkout rejects wrong origins and absent or stale terms acceptance',async()=>{
  await expectError(()=>createCheckout(request({acceptedTerms:true,termsVersion:TERMS},'https://evil.example'),dependencies()),403);
@@ -75,7 +76,12 @@ test('all functions reject unsupported methods',async()=>{
  for(const file of ['checkout','download','status','webhook']){const fn=(await import(`../netlify/functions/strategic-thinking-${file}.mjs`)).default;const method=file==='status'?'POST':'GET';const response=await fn(new Request('https://test.example',{method}));assert.equal(response.status,405);}
 });
 test('public source does not include paid package or private keys',async()=>{
- async function walk(dir){for(const file of await readdir(dir,{withFileTypes:true})){const path=dir+'/'+file.name;if(file.isDirectory())await walk(path);else {assert.ok(!file.name.endsWith('.zip'),'ZIP must stay private');const data=await readFile(path);assert.ok(!data.includes(Buffer.from('sk_live_')),'No live key marker in public assets');}}}
+ async function walk(dir){for(const file of await readdir(dir,{withFileTypes:true})){const path=dir+'/'+file.name;if(file.isDirectory())await walk(path);else {const data=await readFile(path);
+ if(file.name.toLowerCase().endsWith('.zip')){
+   assert.equal(path,'public/downloads/Mindful-Pages-Chat-History-Miner.zip');
+   assert.equal(createHash('sha256').update(data).digest('hex'),'73794b3df161a366c1085be553936557a2baafd654bcb975e6a809f385b6b3fa');
+ }
+ assert.ok(!data.includes(Buffer.from('sk_live_')),'No live key marker in public assets');}}}
  await walk('public');
  const html=await readFile('index.html','utf8');assert.ok(html.indexOf('purchaseUrl.searchParams.delete')<html.indexOf('fonts.googleapis.com'));assert.ok(html.includes('history.replaceState'));
 });
@@ -98,4 +104,88 @@ test('background fulfillment can record an old paid order while direct download 
 test('unpaid and mismatched orders never acquire fulfillment records',async()=>{
  const d=dependencies();d.orders.setJSON=async()=>{throw new Error('Should not record an unauthorized order');};
  await expectError(()=>recordFulfillment({...paid(),payment_status:'unpaid'},d),403);
+});
+
+test('completed, fully discounted Stripe orders with server promotion metadata authorize delivery',async()=>{
+ const complimentary={...paid(),payment_status:'no_payment_required',metadata:{...paid().metadata,review_codes:'true'},currency:'usd',amount_subtotal:4900,amount_total:0,total_details:{amount_discount:4900},payment_intent:null};
+ assert.doesNotThrow(()=>assertPaidSession(complimentary,config));
+ const d=dependencies();d.stripe.checkout.sessions.retrieve=async()=>complimentary;
+ assert.equal((await retrieveDownload(request({sessionId:complimentary.id}),d)).status,200);
+});
+test('workforce checkout and fulfillment use their own configured release and product',async()=>{
+ const d=dependencies();
+ d.config=settings({...env,AI_WORKFORCE_BUILDER_ENABLED:'true',AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce123',AI_WORKFORCE_BUILDER_REVIEW_CODES:'true'},workforceBuilder);
+ d.store.getMetadata=async key=>{assert.equal(key,'ai-workforce-builder-0.5.0.zip');return {metadata:{version:'0.5.0',sha256:digest}};};
+ let input;d.stripe.checkout.sessions.create=async body=>{input=body;return {url:'https://checkout.stripe.com/c/pay/test_session'};};
+ await createCheckout(request({acceptedTerms:true,termsVersion:workforceBuilder.termsVersion}),d);
+ assert.equal(input.allow_promotion_codes,true);assert.equal(input.metadata.product,'mindful-pages-ai-workforce-builder');assert.equal(input.success_url,'https://test.example/ai-workforce-builder/download?session_id={CHECKOUT_SESSION_ID}');
+ const session={...paid(),metadata:input.metadata,line_items:{has_more:false,data:[{price:{id:d.config.priceId},quantity:1}]}};
+ assert.doesNotThrow(()=>assertPaidSession(session,d.config));
+ assert.throws(()=>assertPaidSession(session,config),AccessError);
+});
+test('sandbox storage and production storage are separate and production cannot use test mode',()=>{
+ assert.equal(storageNames(config).downloads,'qa-paid-downloads');
+ assert.equal(storageNames(config).orders,'qa-strategic-thinking-orders');
+ assert.equal(storageNames({...config,mode:'live'}).downloads,'paid-downloads');
+ assert.equal(storageNames({...config,mode:'live'}).orders,'strategic-thinking-orders');
+ assert.throws(()=>settings({...env,STRATEGIC_THINKING_ORIGIN:'https://mindfulpages.app'}),AccessError);
+});
+test('sandbox seeds only a dedicated harmless QA fixture and never seeds live storage',async()=>{
+ let writes=0,entry;const store={set:async(key,bytes,options)=>{writes++;assert.equal(key,ZIP_KEY);assert.equal(options.onlyIfNew,true);assert.equal(createHash('sha256').update(bytes).digest('hex'),options.metadata.sha256);entry={metadata:options.metadata};},getMetadata:async()=>entry};
+ await seedQaArchive({...config,mode:'live'},store);assert.equal(writes,0);
+ await seedQaArchive(config,store);assert.equal(writes,1);assert.equal(entry.metadata.version,RELEASE);
+});
+test('QA configuration is isolated, cannot fall back to production secrets, and rejects production context',()=>{
+ const preview={CONTEXT:'deploy-preview',DEPLOY_PRIME_URL:'https://deploy-preview-8--thriving-douhua-a6d84f.netlify.app',MP_QA_ENABLED:'true',MP_QA_ORIGIN:'https://deploy-preview-8--thriving-douhua-a6d84f.netlify.app',MP_QA_STRIPE_SECRET_KEY:env.STRIPE_SECRET_KEY,MP_QA_WEBHOOK_SECRET:env.STRIPE_WEBHOOK_SECRET,MP_QA_STRATEGIC_PRICE_ID:'price_testStrategic',MP_QA_WORKFORCE_PRICE_ID:'price_testWorkforce'};
+ assert.equal(settings(preview).mode,'test');assert.equal(settings(preview,workforceBuilder).priceId,'price_testWorkforce');
+ assert.throws(()=>settings({...preview,MP_QA_STRIPE_SECRET_KEY:undefined,STRIPE_SECRET_KEY:'rk_live_FAKE_FOR_UNIT_TESTS_ONLY'}),AccessError);
+ assert.throws(()=>runtimeEnv({...preview,CONTEXT:'production'}),AccessError);
+ assert.throws(()=>runtimeEnv({...preview,MP_QA_ORIGIN:'https://mindfulpages.app'}),AccessError);
+});
+
+test('production sales require release approval, launch day and the matching Stripe product', async t => {
+  const live = {...env, CONTEXT:'production', STRATEGIC_THINKING_ORIGIN:'https://mindfulpages.app',
+    STRATEGIC_THINKING_MODE:'live', STRIPE_SECRET_KEY:'sk_live_FAKE', STRATEGIC_THINKING_PRODUCT_ID:'prod_Strategic',
+    STRATEGIC_THINKING_APPROVED_RELEASE:RELEASE};
+  const start = Date.parse('2026-12-15T05:00:00Z');
+  t.mock.method(Date, 'now', () => start - 1);
+  assert.equal(settings(live).salesOpen, false);
+  Date.now.mock.mockImplementation(() => start);
+  assert.equal(settings(live).salesOpen, true);
+  for (const change of [{STRATEGIC_THINKING_PRODUCT_ID:''},{STRATEGIC_THINKING_APPROVED_RELEASE:'1.2.1'},
+    {STRATEGIC_THINKING_ENABLED:'false'},{CURRENT_DEPLOY:false}])
+    assert.equal(settings({...live,...change}).salesOpen, false);
+  assert.throws(()=>settings({...live,CONTEXT:'deploy-preview'}), AccessError);
+  assert.throws(()=>settings({...env,CONTEXT:'production'}), AccessError);
+  const d = dependencies();
+  d.config = settings(live);
+  d.store.getMetadata = async () => ({metadata:{version:RELEASE, sha256:'8d91145d2e2e85892a0da7507592fa81a351e03aee164b11c9b2a5808f596452'}});
+  const price = {...await d.stripe.prices.retrieve(),livemode:true,product:'prod_Strategic'};
+  d.stripe.prices.retrieve = async () => price;
+  await checkReady(d);
+  d.stripe.prices.retrieve = async () => ({...price,product:'prod_Workforce'});
+  await expectError(()=>checkReady(d),503);
+  d.stripe.prices.retrieve = async () => price;
+  d.store.getMetadata = async () => ({metadata:{version:RELEASE, sha256:digest}});
+  await expectError(()=>checkReady(d),503);
+});
+
+test('old paid sessions receive their purchased edition from its private key', async () => {
+  const cases = [[config,'1.2.1'],[settings({...env,AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce'},workforceBuilder),'0.4.1']];
+  for (const [cfg,version] of cases) {
+    const d = dependencies();
+    d.config = {...cfg,salesOpen:false,legacyPriceId:'price_previous'};
+    const p = cfg.product;
+    const session = paid();
+    session.metadata = {...session.metadata,product:'mindful-pages-'+p.slug,release:version,terms_version:p.termsVersion};
+    session.line_items.data[0].price.id = 'price_previous';
+    const key = p.slug+'-'+version+'.zip';
+    d.stripe.checkout.sessions.retrieve = async () => session;
+    d.store.getMetadata = async actual => {assert.equal(actual,key);return {metadata:{version,sha256:digest}}};
+    d.store.get = async actual => {assert.equal(actual,key);return zipBytes};
+    d.orders.setJSON = async (_,order) => {assert.equal(order.release,version);assert.equal(order.downloadKey,key)};
+    const res = await retrieveDownload(request({sessionId:session.id}),d);
+    assert.match(res.headers.get('content-disposition'),new RegExp(version+'\\.zip'));
+    assert.deepEqual(Buffer.from(await res.arrayBuffer()),zipBytes);
+  }
 });
