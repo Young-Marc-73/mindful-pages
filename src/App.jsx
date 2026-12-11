@@ -1,3 +1,5 @@
+import WorkforceBuilder, { WorkforceDownload, WorkforceLicense } from "./pages/WorkforceBuilder";
+import { ChallengePage, MinerPage } from "./pages/LaunchTools";
 import StrategicThinkingPage, { StrategicThinkingStart, StrategicThinkingDownload, StrategicThinkingLicense } from "./pages/StrategicThinking";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
@@ -45,7 +47,13 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
         <BookUpdates />
         <AboutMarc />
         <Newsletter />
-        </> : path === "/strategic-thinking" ? <StrategicThinkingPage/> : path === "/strategic-thinking/start" ? <StrategicThinkingStart/> : path === "/strategic-thinking/download" ? <StrategicThinkingDownload/> : path === "/strategic-thinking/license" ? <StrategicThinkingLicense/> : resources[path] ? <ResourcePage resource={resources[path]}/> : journal ? <BookPage journal={journal}/> : app ? <AppPage app={app}/> : path === "/books" ? <BooksPage/> : path === "/apps" ? <AppsPage/> : path === "/about-the-author" ? <AuthorPage/> : path === "/approach" ? <><div className="container-page"><Intro label="The method" title="Knowledge. Understanding. Wisdom. Evaluation."><p>One repeatable way to gather what matters, understand it, act and learn.</p></Intro></div><Approach/></> : <div className="container-page pb-20"><Intro label="Page not found" title="Let’s find your next page."><a href="/books" className="btn-primary">Explore the books</a></Intro></div>}
+        </> :
+          path === "/challenge" ? <ChallengePage/> :
+          path === "/chathistoryminer" ? <MinerPage/> :
+          path === "/ai-workforce-builder" ? <WorkforceBuilder/> :
+          path === "/ai-workforce-builder/download" ? <WorkforceDownload/> :
+          path === "/ai-workforce-builder/license" ? <WorkforceLicense/> :
+          path === "/strategic-thinking" ? <StrategicThinkingPage/> : path === "/strategic-thinking/start" ? <StrategicThinkingStart/> : path === "/strategic-thinking/download" ? <StrategicThinkingDownload/> : path === "/strategic-thinking/license" ? <StrategicThinkingLicense/> : resources[path] ? <ResourcePage resource={resources[path]}/> : journal ? <BookPage journal={journal}/> : app ? <AppPage app={app}/> : path === "/books" ? <BooksPage/> : path === "/apps" ? <AppsPage/> : path === "/about-the-author" ? <AuthorPage/> : path === "/approach" ? <><div className="container-page"><Intro label="The method" title="Knowledge. Understanding. Wisdom. Evaluation."><p>One repeatable way to gather what matters, understand it, act and learn.</p></Intro></div><Approach/></> : <div className="container-page pb-20"><Intro label="Page not found" title="Let’s find your next page."><a href="/books" className="btn-primary">Explore the books</a></Intro></div>}
         <Privacy />
       </main>
       <Footer />

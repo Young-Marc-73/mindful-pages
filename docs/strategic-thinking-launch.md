@@ -1,3 +1,5 @@
+> This document records the original 1.2.1 setup. For the December 2026 release, use [the current launch instructions](workforce-builder-launch.md).
+
 # Strategic Thinking: launch connection checklist
 
 This change uses the existing public marketing repository and Netlify host. The paid source ZIP, credentials and order records must never be committed or published in `public/` or `dist/`.

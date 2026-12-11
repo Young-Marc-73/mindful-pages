@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Try Chat History Miner | Mindful Pages</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#14182a;--gold:#f0ce5b;--paper:#faf5ec;--muted:#535566}
+body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.5 Inter,system-ui,sans-serif}
+header{background:var(--ink);color:white;border-bottom:3px solid var(--gold)}
+header div,main{width:min(100% - 2.5rem,60rem);margin:auto}
+header div,.line,.actions{display:flex;align-items:center;flex-wrap:wrap;gap:.7rem}
+header div,.line{justify-content:space-between}
+header div{padding:1rem 0}
+header a{color:var(--gold)}
+header strong,h1,h2{font-family:Georgia,serif}
+header strong{font-size:1.3rem}
+main{padding:2rem 0 4rem}
+h1,h2,p,blockquote{margin:0}
+h1{font-size:clamp(2rem,6vw,3.5rem);line-height:1.07;letter-spacing:-.025em}
+h2{font-size:1.6rem;line-height:1.2}
+p{margin:.75rem 0}
+small,.muted{color:var(--muted)}
+progress{width:100%;height:.65rem;accent-color:#2f6f6a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+article,.panel{margin-top:1rem;padding:clamp(1rem,3vw,1.75rem);border:1px solid #d9d3c9;border-radius:1rem;background:#fffdf8;overflow-wrap:anywhere}
+blockquote{border-left:4px solid #c79a3c;padding:.5rem 0 .5rem 1rem;font:1.26rem/1.45 Georgia,serif}
+label,small{display:block;margin-top:.9rem}
+label,button,summary{font-weight:600}
+select,textarea,button{font:inherit;color:var(--ink);border:1px solid #787987;border-radius:.55rem;padding:.65rem .85rem;background:white}
+select,textarea{width:100%;margin-top:.4rem;resize:vertical}
+button,summary{cursor:pointer}
+button{min-height:44px;font-weight:600}
+button.primary{background:var(--ink);border-color:var(--ink);color:white}
+button:hover{background:var(--gold);color:var(--ink)}
+:focus-visible{outline:3px solid #2f6f6a;outline-offset:3px}
+[hidden]{display:none!important}
+details,.actions{margin-top:1rem}
+li{margin:.45rem 0}
+#status{color:#2f6f6a;font-weight:650}
+#saved{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:650px){.grid{grid-template-columns:1fr;gap:0}main{padding-top:1.2rem}header div{font-size:.9rem}header strong{font-size:1.1rem}.actions{gap:.5rem}button{padding:.55rem .7rem}}
+</style>
+</head>
+<body>
+<header><div><strong>Mindful Pages</strong><a href="/chathistoryminer">About the Miner</a></div></header>
+<main>
+<h1>Chat History Miner</h1>
+<p>Try a review with three fictional conversations. Check each suggestion against the original message, then keep, edit or skip it. Everything stays in this tab until you download your notes.</p>
+<div class="line"><strong id="status" role="status"></strong><span id="count"></span></div>
+<progress id="bar" aria-label="Findings reviewed" max="3" value="0"></progress>
+<div id="review" class="grid">
+<article>
+<h2 id="title" tabindex="-1"></h2>
+<p class="muted" id="assistant"></p>
+<blockquote id="quote"></blockquote>
+<small id="pointer"></small>
+</article>
+<article>
+<h2>Suggested finding</h2>
+<label for="kind">Save as</label>
+<select id="kind"></select>
+<label for="note">Your note</label>
+<textarea id="note" rows="3" required maxlength="1200"></textarea>
+<div class="actions">
+<button type="button" class="primary" id="keep">Keep</button>
+<button type="button" id="skip">Skip</button>
+<button type="button" id="back">Go back</button>
+</div>
+</article>
+</div>
+<section class="panel" id="results" hidden>
+<h2 id="endTitle" tabindex="-1">Your review</h2>
+<ol id="saved"></ol>
+<p id="empty" hidden>You skipped all three suggestions. Go back to reconsider one.</p>
+<div class="actions"><button class="primary" id="download">Download notes (.md)</button><button id="revise">Go back</button><button id="restart">Start over</button></div>
+</section>
+<details>
+<summary>What can I save from a chat?</summary>
+<ul id="guide"></ul>
+</details>
+<p class="muted">For your own history, start with a conversation export. The <a href="/chathistoryminer">free skill and setup instructions</a> explain what to bring.</p>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const destinations = {
+  "Decision record": "A choice you made, such as the price of your first workshop.",
+  "Task": "One next action, such as contacting the printer.",
+  "Potential project": "An idea you may want to revisit later.",
+  "Start a project": "A goal you are ready to work on in several steps.",
+  "Add to an existing project": "Material for work you already have underway.",
+  "Reference material": "Information you want to look up again.",
+  "Playbook": "A process you want to repeat."
+};
+const examples = [
+  {title:"Workshop pricing",id:"price",message:"u1",from:"You could charge $30.",quote:"I decided to charge $25 for the workshop.",kind:"Decision record",note:"Charge $25 for the workshop."},
+  {title:"Holiday fair",id:"fair",message:"u2",from:"Should we work on the market tracker today?",quote:"I want to revisit the market tracker next month.",kind:"Potential project",note:"Revisit the market tracker. Confirm whether the timing still makes sense."},
+  {title:"Printed invitations",id:"followup",message:"u3",from:"We could try a second printer.",quote:"I need to contact the printer tomorrow.",kind:"Task",note:"Check whether the printer still needs a call."}
+];
+for(const [kind,description] of Object.entries(destinations)){
+  byId("kind").add(new Option(kind, kind));
+  const item = document.createElement("li");
+  item.textContent = kind + " — " + description;
+  byId("guide").append(item);
+}
+let step = 0;
+let decisions = [];
+function render(focus){
+  const complete = step === examples.length;
+  const kept = decisions.filter(Boolean);
+  byId("status").textContent = complete ? "Review complete" : "Review " + (step + 1) + " of " + examples.length;
+  byId("count").textContent = step + " reviewed · " + kept.length + " kept";
+  byId("bar").value = step;
+  byId("review").hidden = complete;
+  byId("results").hidden = !complete;
+  if(complete){
+    const list = byId("saved");
+    list.replaceChildren();
+    for(const entry of kept){
+      const item = document.createElement("li");
+      item.textContent = entry.kind + " — " + entry.note;
+      list.append(item);
+    }
+    byId("download").hidden = !kept.length;
+    byId("empty").hidden = !!kept.length;
+    byId("endTitle").focus();
+    return;
+  }
+  const record = examples[step];
+  byId("title").textContent = record.title;
+  byId("assistant").textContent = "AI suggested “" + record.from + "”";
+  byId("quote").textContent = "“" + record.quote + "”";
+  byId("pointer").textContent = "Owner message · " + record.id + " / " + record.message;
+  byId("kind").value = record.kind;
+  byId("note").value = record.note;
+  byId("note").setCustomValidity("");
+  byId("back").hidden = !step;
+  if(focus) byId("title").focus();
+}
+function move(keep){
+  const note = byId("note").value.trim();
+  if(keep && !note){
+    byId("note").setCustomValidity("Enter a note or choose Skip.");
+    byId("note").reportValidity();
+    return;
+  }
+  const record = examples[step];
+  record.kind = byId("kind").value;
+  record.note = note;
+  decisions.push(keep ? {...record} : null);
+  step++;
+  render(true);
+}
+function goBack(){
+  if(step){step--;decisions.pop();render(true);}
+}
+byId("keep").onclick = () => move(true);
+byId("skip").onclick = () => move(false);
+byId("back").onclick = byId("revise").onclick = goBack;
+byId("restart").onclick = () => {
+  if(!decisions.some(Boolean) || confirm("Clear this review and start over?")) location.reload();
+};
+byId("download").onclick = () => {
+  const lines = ["# Chat History Miner · Fictional review", ""];
+  for(const entry of decisions.filter(Boolean)){
+    lines.push("## " + entry.kind + " — " + entry.title, "", entry.note, "",
+      "> " + entry.quote, "", "Source: " + entry.id + " / " + entry.message, "");
+  }
+  const url = URL.createObjectURL(new Blob([lines.join("\n")],{type:"text/markdown;charset=utf-8"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Miner-Sample-Review.md";
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url),30000);
+};
+render(false);
+</script>
+</body>
+</html>
