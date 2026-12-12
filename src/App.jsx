@@ -1,5 +1,5 @@
 import WorkforceBuilder, { WorkforceDownload, WorkforceLicense } from "./pages/WorkforceBuilder";
-import { ChallengePage, MinerPage } from "./pages/LaunchTools";
+import { MinerPage } from "./pages/LaunchTools";
 import StrategicThinkingPage, { StrategicThinkingStart, StrategicThinkingDownload, StrategicThinkingLicense } from "./pages/StrategicThinking";
 import { useState } from "react";
 import { AnimatePresence } from "framer-motion";
@@ -48,7 +48,6 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
         <AboutMarc />
         <Newsletter />
         </> :
-          path === "/challenge" ? <ChallengePage/> :
           path === "/chathistoryminer" ? <MinerPage/> :
           path === "/ai-workforce-builder" ? <WorkforceBuilder/> :
           path === "/ai-workforce-builder/download" ? <WorkforceDownload/> :

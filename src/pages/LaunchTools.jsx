@@ -15,14 +15,3 @@ export function MinerPage() {
     <p className="mt-7 text-sm text-charcoal-muted">The interactive example uses fictional conversations and requires no upload. A separate ChatGPT plugin is in testing.</p>
   </section>;
 }
-
-export function ChallengePage() {
-  return <section className="container-page max-w-4xl pb-20">
-    <p className="kicker">Coming on December 15th · Strategic Thinking System</p>
-    <h1 className="mt-5 font-serif text-5xl sm:text-6xl">The Entrepreneur Challenge</h1>
-    <p className="mt-5 max-w-2xl text-lg leading-relaxed">Bring one offer you’re thinking of selling. Work through who else serves that buyer, what you can realistically promise, where the income will go, what could go wrong and how you would recover.</p>
-    <div className="my-9 rounded-3xl bg-cream-soft p-7 sm:p-9"><h2 className="font-serif text-3xl">Try it with one offer</h2><p className="mt-4 leading-relaxed">After loading the skill, start with a message like this.</p><p className="my-4 rounded-2xl bg-ink p-5 text-cream"><code>/start challenge: I want to photograph five products for local Etsy sellers for $150.</code></p><p className="leading-relaxed">Look at what a seller could buy instead. Estimate your time and expenses, then choose one small test. Bring back the result before deciding whether to launch, revise or hold.</p></div>
-    <p className="mb-5 leading-relaxed">The Challenge is one of two workflows in the $49 Strategic Thinking System. The same download also helps you work through business decisions.</p>
-    <a className="btn-primary" href="/strategic-thinking">Explore the Strategic Thinking System <ArrowRight aria-hidden="true" className="h-4 w-4"/></a>
-  </section>;
-}

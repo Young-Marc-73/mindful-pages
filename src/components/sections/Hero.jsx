@@ -3,7 +3,7 @@ import { ArrowDown } from "lucide-react";
 const tools = [
   ["Chat History Miner", "Free skill · Plugin in testing", "Find a decision you made or a project you meant to finish. Start with a fictional chat or use your own export.", "/chathistoryminer"],
   ["AI Workforce Builder", "Coming on December 15th", "Give your AI assistants jobs. Set up a chief of staff, assign responsibilities and keep their briefings in one place.", "/ai-workforce-builder"],
-  ["The Entrepreneur Challenge", "Coming on December 15th · Included in Strategic Thinking", "Bring the offer you want to launch. Work through who would buy it, what it costs to deliver and how you’ll test it.", "/challenge"],
+  ["The Entrepreneur Challenge", "Coming on December 15th · Included in Strategic Thinking", "Bring the offer you want to launch. Work through who would buy it, what it costs to deliver and how you’ll test it.", "/strategic-thinking#get-the-system"],
 ];
 
 export default function Hero() {
