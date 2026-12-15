@@ -72,8 +72,8 @@ export async function checkReady({config,stripe,store,seedQa}){
   if(!entry || entry.metadata?.version!==details(config).version || !/^[a-f0-9]{64}$/.test(entry.metadata?.sha256||''))throw new AccessError(503,'The download is being prepared. Purchases are not open yet.');
   if (config.mode === 'live' && entry.metadata.sha256 !== releaseDigest(details(config), details(config).version))
     throw new AccessError(503, 'The download is being prepared.');
-  const price=await stripe.prices.retrieve(config.priceId);
-  if (config.mode === 'live' && price.product !== config.stripeProductId)
+  const price=await stripe.prices.retrieve(config.priceId, {expand:['product']});
+  if (config.mode === 'live' && (price.product?.id !== config.stripeProductId || price.product?.active !== true))
     throw new AccessError(503, 'Checkout is not open yet.');
   if(!price.active || price.currency!=='usd' || price.unit_amount!==4900 || price.type!=='one_time' || price.livemode!==(config.mode==='live'))throw new AccessError(503,'Checkout is not open yet.');
   return entry;

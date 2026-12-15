@@ -5,6 +5,7 @@ export const releases = {
     '1.2.1': null,
   },
   'ai-workforce-builder': {
+    '1.1.0': 'b26010f1336c7e572b6c6a210431718aadeb336b972944787b201dab59e31d75',
     '0.5.0': '01e40636c0e124786234dd8ecb98675507cfa9ebad76a956bdbb7fc4aa275919',
     '0.4.1': 'f6f6a25db7895e21928d7e2dc8cefb67819669150bba4a8f931430b7116a0577',
   },

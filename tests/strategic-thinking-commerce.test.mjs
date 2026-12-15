@@ -115,7 +115,7 @@ test('completed, fully discounted Stripe orders with server promotion metadata a
 test('workforce checkout and fulfillment use their own configured release and product',async()=>{
  const d=dependencies();
  d.config=settings({...env,AI_WORKFORCE_BUILDER_ENABLED:'true',AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce123',AI_WORKFORCE_BUILDER_REVIEW_CODES:'true'},workforceBuilder);
- d.store.getMetadata=async key=>{assert.equal(key,'ai-workforce-builder-0.5.0.zip');return {metadata:{version:'0.5.0',sha256:digest}};};
+ d.store.getMetadata=async key=>{assert.equal(key,'ai-workforce-builder-1.1.0.zip');return {metadata:{version:'1.1.0',sha256:digest}};};
  let input;d.stripe.checkout.sessions.create=async body=>{input=body;return {url:'https://checkout.stripe.com/c/pay/test_session'};};
  await createCheckout(request({acceptedTerms:true,termsVersion:workforceBuilder.termsVersion}),d);
  assert.equal(input.allow_promotion_codes,true);assert.equal(input.metadata.product,'mindful-pages-ai-workforce-builder');assert.equal(input.success_url,'https://test.example/ai-workforce-builder/download?session_id={CHECKOUT_SESSION_ID}');
@@ -160,10 +160,12 @@ test('production sales require release approval, launch day and the matching Str
   const d = dependencies();
   d.config = settings(live);
   d.store.getMetadata = async () => ({metadata:{version:RELEASE, sha256:'8d91145d2e2e85892a0da7507592fa81a351e03aee164b11c9b2a5808f596452'}});
-  const price = {...await d.stripe.prices.retrieve(),livemode:true,product:'prod_Strategic'};
+  const price = {...await d.stripe.prices.retrieve(),livemode:true,product:{id:'prod_Strategic',active:true}};
   d.stripe.prices.retrieve = async () => price;
   await checkReady(d);
-  d.stripe.prices.retrieve = async () => ({...price,product:'prod_Workforce'});
+  d.stripe.prices.retrieve = async () => ({...price,product:{id:'prod_Strategic',active:false}});
+  await expectError(()=>checkReady(d),503);
+  d.stripe.prices.retrieve = async () => ({...price,product:{id:'prod_Workforce',active:true}});
   await expectError(()=>checkReady(d),503);
   d.stripe.prices.retrieve = async () => price;
   d.store.getMetadata = async () => ({metadata:{version:RELEASE, sha256:digest}});
@@ -171,7 +173,7 @@ test('production sales require release approval, launch day and the matching Str
 });
 
 test('old paid sessions receive their purchased edition from its private key', async () => {
-  const cases = [[config,'1.2.1'],[settings({...env,AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce'},workforceBuilder),'0.4.1']];
+  const cases = [[config,'1.2.1'],[settings({...env,AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce'},workforceBuilder),'0.4.1'],[settings({...env,AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce'},workforceBuilder),'0.5.0']];
   for (const [cfg,version] of cases) {
     const d = dependencies();
     d.config = {...cfg,salesOpen:false,legacyPriceId:'price_previous'};
