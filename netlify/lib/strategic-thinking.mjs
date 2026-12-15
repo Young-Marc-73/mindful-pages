@@ -52,7 +52,12 @@ export function settings(env=process.env, product=strategicThinking) {
   if(mode==='test' && !origin.startsWith('https://') && !/^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin))throw new AccessError(503,'Checkout is not open yet.');
   const stripeProductId = env[`${prefix}_PRODUCT_ID`];
   const approved = env[`${prefix}_APPROVED_RELEASE`] === product.version;
-  const liveReady = approved && /^prod_[A-Za-z0-9]+$/.test(stripeProductId || '') &&
+  // The two Mindful Pages products use custom Stripe IDs with underscores.
+  const catalogId = product.slug === 'ai-workforce-builder' ? 'prod_mindful_pages_ai_workforce_builder'
+    : product.slug === 'strategic-thinking' ? 'prod_mindful_pages_strategic_thinking' : null;
+  const validId = /^prod_[A-Za-z0-9]+$/.test(stripeProductId || '') ||
+    (catalogId !== null && stripeProductId === catalogId);
+  const liveReady = approved && validId &&
     Date.now() >= Date.parse('2026-12-15T00:00:00-05:00');
   const salesOpen = env[`${prefix}_ENABLED`] === 'true' && (mode === 'test' || (liveReady && env.CURRENT_DEPLOY !== false));
   return {product,salesOpen,stripeProductId,legacyPriceId:env[`${prefix}_LEGACY_PRICE_ID`],reviewCodes:env[`${prefix}_REVIEW_CODES`]==='true',mode,key,origin,priceId:env[`${prefix}_PRICE_ID`],webhookSecret:env.STRIPE_WEBHOOK_SECRET,automaticTax:env.STRATEGIC_THINKING_AUTOMATIC_TAX==='true'};
