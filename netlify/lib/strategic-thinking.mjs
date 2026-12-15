@@ -83,7 +83,11 @@ export async function createCheckout(request,deps){
   const body=await parseBody(request);
   const p=details(deps.config), id=productId(deps.config);
   if(body.acceptedTerms!==true || body.termsVersion!==p.termsVersion)throw new AccessError(400,'Please read and accept the current digital product license.');
-  await checkReady(deps);
+  const entry = await checkReady(deps);
+  // Verify the actual file before creating a payment session, just as we do at delivery.
+  const bytes = await deps.store.get(zipKey(deps.config), {type:'arrayBuffer'});
+  if (!bytes || createHash('sha256').update(new Uint8Array(bytes)).digest('hex') !== entry.metadata.sha256)
+    throw new AccessError(503, 'The download is being prepared. Purchases are not open yet.');
   const session=await deps.stripe.checkout.sessions.create({
     integration_identifier:'mindfulpages-strategic-'+Array.from(randomBytes(8),b=>String.fromCharCode(97+b%26)).join(''),
     mode:'payment',line_items:[{price:deps.config.priceId,quantity:1}],

@@ -191,3 +191,14 @@ test('old paid sessions receive their purchased edition from its private key', a
     assert.deepEqual(Buffer.from(await res.arrayBuffer()),zipBytes);
   }
 });
+
+test('missing or corrupted archive stops payment before a Stripe session exists', async () => {
+  for (const bytes of [null, Buffer.from('broken')]) {
+    const d = dependencies();
+    d.store.get = async () => bytes;
+    let created = false;
+    d.stripe.checkout.sessions.create = async () => {created = true;};
+    await expectError(() => createCheckout(request({acceptedTerms:true, termsVersion:TERMS}),d),503);
+    assert.equal(created,false);
+  }
+});
