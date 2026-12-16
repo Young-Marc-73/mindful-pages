@@ -112,6 +112,14 @@ test('completed, fully discounted Stripe orders with server promotion metadata a
  const d=dependencies();d.stripe.checkout.sessions.retrieve=async()=>complimentary;
  assert.equal((await retrieveDownload(request({sessionId:complimentary.id}),d)).status,200);
 });
+test('paid zero-total orders without a charge require a verified full promotion',async()=>{
+ const free={...paid(),payment_status:'paid',metadata:{...paid().metadata,review_codes:'true'},currency:'usd',amount_subtotal:4900,amount_total:0,total_details:{amount_discount:4900},payment_intent:null};
+ const d=dependencies();d.stripe.checkout.sessions.retrieve=async()=>free;
+ assert.equal((await retrieveDownload(request({sessionId:free.id}),d)).status,200);
+ for(const override of [{payment_status:'unpaid'},{status:'open'},{metadata:paid().metadata},{amount_total:1},{currency:'eur'},{amount_subtotal:4800},{total_details:{amount_discount:4899}},{payment_intent:undefined}]){
+  assert.throws(()=>assertPaidSession({...free,...override},config),{status:403});
+ }
+});
 test('workforce checkout and fulfillment use their own configured release and product',async()=>{
  const d=dependencies();
  d.config=settings({...env,AI_WORKFORCE_BUILDER_ENABLED:'true',AI_WORKFORCE_BUILDER_PRICE_ID:'price_workforce123',AI_WORKFORCE_BUILDER_REVIEW_CODES:'true'},workforceBuilder);

@@ -109,7 +109,8 @@ export async function createCheckout(request,deps){
 }
 export function assertPaidSession(session,config,{allowExpired=false}={}){
   const p=details(config);
-  const complimentary=session.payment_status==='no_payment_required' && session.metadata?.review_codes==='true' && session.currency==='usd' && session.amount_subtotal===4900 && session.amount_total===0 && session.total_details?.amount_discount===4900 && session.payment_intent===null;
+  // Stripe can mark a fully discounted one-time order paid without a PaymentIntent.
+  const complimentary=(session.payment_status==='paid' || session.payment_status==='no_payment_required') && session.metadata?.review_codes==='true' && session.currency==='usd' && session.amount_subtotal===4900 && session.amount_total===0 && session.total_details?.amount_discount===4900 && session.payment_intent===null;
   if(session.livemode!==(config.mode==='live') || session.mode!=='payment' || session.status!=='complete' || (session.payment_status!=='paid'&&!complimentary))throw new AccessError(403,'Order is not confirmed yet. Please return after it completes, or contact Marc with your receipt.');
   if(session.metadata?.product!==productId(config) || !hasRelease(p, session.metadata?.release) || session.metadata?.terms_version!==p.termsVersion || session.metadata?.terms_accepted!=='true')throw new AccessError(403,'This purchase does not include the requested download.');
   const expectedPrice = session.metadata.release === p.version ? config.priceId : (config.legacyPriceId || config.priceId);
