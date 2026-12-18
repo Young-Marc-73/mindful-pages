@@ -1,3 +1,4 @@
+import {studioStore,studioCatalog} from './studio-vault.mjs';
 import { hasRelease, releaseDigest } from './releases.mjs';
 import Stripe from 'stripe';
 import { getStore } from '@netlify/blobs';
@@ -41,6 +42,7 @@ export function runtimeEnv(env=process.env){
 }
 export function settings(env=process.env, product=strategicThinking) {
   env=runtimeEnv(env);
+  if (env.CONTEXT==="production") env={...studioCatalog,...env};
   const prefix=product.slug.replaceAll('-','_').toUpperCase();
   const mode=env[`${prefix}_MODE`] || env.STRATEGIC_THINKING_MODE;
   const key=env.STRIPE_SECRET_KEY || '';
@@ -62,7 +64,7 @@ export function settings(env=process.env, product=strategicThinking) {
   const salesOpen = env[`${prefix}_ENABLED`] === 'true' && (mode === 'test' || (liveReady && env.CURRENT_DEPLOY !== false));
   return {product,salesOpen,stripeProductId,legacyPriceId:env[`${prefix}_LEGACY_PRICE_ID`],reviewCodes:env[`${prefix}_REVIEW_CODES`]==='true',mode,key,origin,priceId:env[`${prefix}_PRICE_ID`],webhookSecret:env.STRIPE_WEBHOOK_SECRET,automaticTax:env.STRATEGIC_THINKING_AUTOMATIC_TAX==='true'};
 }
-export function dependencies(env=process.env,product=strategicThinking){const config=settings(env,product),names=storageNames(config),store=getStore({name:names.downloads,consistency:'strong'});return {config,stripe:new Stripe(config.key,{maxNetworkRetries:1,timeout:12000}),store,orders:getStore({name:names.orders,consistency:'strong'}),...(config.mode==='test'?{seedQa:()=>seedQaArchive(config,store)}:{})};}
+export function dependencies(env=process.env,product=strategicThinking){const config=settings(env,product),names=storageNames(config),store=config.mode==='live' && ['product-studio','video-producer'].includes(product.slug) ? studioStore(env.MP_STUDIO_ARCHIVE_KEY_V1) : getStore({name:names.downloads,consistency:'strong'});return {config,stripe:new Stripe(config.key,{maxNetworkRetries:1,timeout:12000}),store,orders:getStore({name:names.orders,consistency:'strong'}),...(config.mode==='test'?{seedQa:()=>seedQaArchive(config,store)}:{})};}
 export function checkOrigin(request,config){if(request.headers.get('origin')!==config.origin)throw new AccessError(403,'Please use the checkout or download page on Mindful Pages.');}
 export async function parseBody(request){
   if(Number(request.headers.get('content-length')||0)>4096)throw new AccessError(413,'Request is too large.');
@@ -80,7 +82,7 @@ export async function checkReady({config,stripe,store,seedQa}){
   const price=await stripe.prices.retrieve(config.priceId, {expand:['product']});
   if (config.mode === 'live' && (price.product?.id !== config.stripeProductId || price.product?.active !== true))
     throw new AccessError(503, 'Checkout is not open yet.');
-  if(!price.active || price.currency!=='usd' || price.unit_amount!==4900 || price.type!=='one_time' || price.livemode!==(config.mode==='live'))throw new AccessError(503,'Checkout is not open yet.');
+  if(!price.active || price.currency!=='usd' || price.unit_amount!==details(config).price*100 || price.type!=='one_time' || price.livemode!==(config.mode==='live'))throw new AccessError(503,'Checkout is not open yet.');
   return entry;
 }
 export async function createCheckout(request,deps){
@@ -110,7 +112,7 @@ export async function createCheckout(request,deps){
 export function assertPaidSession(session,config,{allowExpired=false}={}){
   const p=details(config);
   // Stripe can mark a fully discounted one-time order paid without a PaymentIntent.
-  const complimentary=(session.payment_status==='paid' || session.payment_status==='no_payment_required') && session.metadata?.review_codes==='true' && session.currency==='usd' && session.amount_subtotal===4900 && session.amount_total===0 && session.total_details?.amount_discount===4900 && session.payment_intent===null;
+  const complimentary=(session.payment_status==='paid' || session.payment_status==='no_payment_required') && session.metadata?.review_codes==='true' && session.currency==='usd' && session.amount_subtotal===p.price*100 && session.amount_total===0 && session.total_details?.amount_discount===p.price*100 && session.payment_intent===null;
   if(session.livemode!==(config.mode==='live') || session.mode!=='payment' || session.status!=='complete' || (session.payment_status!=='paid'&&!complimentary))throw new AccessError(403,'Order is not confirmed yet. Please return after it completes, or contact Marc with your receipt.');
   if(session.metadata?.product!==productId(config) || !hasRelease(p, session.metadata?.release) || session.metadata?.terms_version!==p.termsVersion || session.metadata?.terms_accepted!=='true')throw new AccessError(403,'This purchase does not include the requested download.');
   const expectedPrice = session.metadata.release === p.version ? config.priceId : (config.legacyPriceId || config.priceId);

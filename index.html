@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <script>
       // Capture the bearer purchase reference before third-party resources load.
-      const downloadProduct = ['/strategic-thinking/download','/ai-workforce-builder/download'].find(path=>location.pathname.replace(/\/$/, '')===path);
+      const downloadProduct = ['/strategic-thinking/download','/ai-workforce-builder/download','/product-studio/download','/video-producer/download'].find(path=>location.pathname.replace(/\/$/, '')===path);
       if (downloadProduct) {
         const purchaseUrl = new URL(location.href);
         const purchaseId = purchaseUrl.searchParams.get('session_id');

@@ -1,6 +1,8 @@
 import { ArrowDown } from "lucide-react";
 
 const tools = [
+  ["Product Studio", "New · $19", "Turn product photos into a shot list, listing copy and a record for each item.", "/product-studio"],
+  ["Video Producer", "New · $19", "Plan one shoot for three platforms. Choose from 500 hooks and delivery cues.", "/video-producer"],
   ["Chat History Miner", "Free skill · Plugin in testing", "Find a decision you made or a project you meant to finish. Start with a fictional chat or use your own export.", "/chathistoryminer"],
   ["AI Workforce Builder", "Early access · $49", "Start in your ChatGPT Dot or a compatible chat. Choose a job to delegate, set approval limits and find your reports with /HQ.", "/ai-workforce-builder"],
   ["The Entrepreneur Challenge", "Included in Strategic Thinking · $49", "Bring the offer you want to launch. Work through who would buy it, what it costs to deliver and how you’ll test it.", "/strategic-thinking#get-the-system"],
@@ -23,7 +25,7 @@ export default function Hero() {
         </div>
         <dl id="skills-and-plugins" aria-label="Explore AI skills and plugins" className="scroll-mt-32 divide-y divide-cream/20 rounded-3xl bg-ink px-6 text-cream sm:px-9">
           {tools.map(([name, type, description, href]) => (
-            <div key={name} className="py-6">
+            <div key={name} className="py-4">
               <dt><span className="block text-xs font-semibold uppercase tracking-widest text-gold-bright">{type}</span><a href={href} className="mt-1 inline-block font-serif text-2xl underline decoration-gold-bright/60 underline-offset-4">{name}</a></dt>
               <dd className="mt-2 leading-relaxed text-cream/90">{description}</dd>
             </div>

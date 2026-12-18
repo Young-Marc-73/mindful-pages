@@ -1,3 +1,4 @@
+import {Studio} from './pages/Studio';
 import WorkforceBuilder, { WorkforceDownload, WorkforceLicense } from "./pages/WorkforceBuilder";
 import { MinerPage } from "./pages/LaunchTools";
 import StrategicThinkingPage, { StrategicThinkingStart, StrategicThinkingDownload, StrategicThinkingLicense } from "./pages/StrategicThinking";
@@ -48,6 +49,7 @@ export default function App({ path = typeof window === "undefined" ? "/" : windo
         <AboutMarc />
         <Newsletter />
         </> :
+          /^\/(product-studio|video-producer)(\/(license|download))?$/.test(path) ? <Studio path={path}/> :
           path === "/chathistoryminer" ? <MinerPage/> :
           path === "/ai-workforce-builder" ? <WorkforceBuilder/> :
           path === "/ai-workforce-builder/download" ? <WorkforceDownload/> :

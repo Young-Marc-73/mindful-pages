@@ -4,6 +4,12 @@ import { journals } from './data/journals';
 import { apps, bookPaths, pageMeta } from './data/pages';
 import { resources } from './pages/Resources';
 export const routes = {...pageMeta,
+ '/product-studio': ['Product Studio', 'Prepare product photos, Etsy listing copy, a video plan and product records. $19 one-time download.'],
+ '/product-studio/download': ['Your Product Studio download','Retrieve your purchased package.'],
+ '/product-studio/license': ['Product Studio license','Personal and internal business use.'],
+ '/video-producer': ['Video Producer', 'Plan one shoot for three platforms with a camera card, edit map and 500 hook options. $19 one-time download.'],
+ '/video-producer/download': ['Your Video Producer download','Retrieve your purchased package.'],
+ '/video-producer/license': ['Video Producer license','Personal and internal business use.'],
  '/chathistoryminer': ['Free Chat History Miner', 'Recover decisions, tasks and unfinished projects from your exported chats. Try a fictional example or download the free AI skill.'],
  '/ai-workforce-builder': ['AI Workforce Builder', 'Plan and test recurring work in a ChatGPT Dot or compatible chat. Includes guided setup, practice cases and Workforce HQ. $49 early access download.'],
  '/ai-workforce-builder/download': ['Your AI Workforce Builder download', 'Retrieve your digital package.'],

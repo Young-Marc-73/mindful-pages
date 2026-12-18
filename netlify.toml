@@ -34,3 +34,19 @@
   to = "/strategic-thinking#get-the-system"
   status = 301
   force = true
+
+[[headers]]
+  for = "/product-studio/download*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+
+
+[[headers]]
+  for = "/video-producer/download*"
+  [headers.values]
+    Cache-Control = "private, no-store"
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex, nofollow"
+
