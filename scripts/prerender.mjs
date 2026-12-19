@@ -1,5 +1,8 @@
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { routes, render } from '../.prerender/entry-server.js';
+if (process.env.VITE_PAUSE_PHOTO_GUIDE === 'true') {
+  await rm('dist/photo-guide.pdf', { force: true });
+}
 const template=await readFile('dist/index.html','utf8');
 const escape=s=>s.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 for(const [path,[title,description]] of Object.entries(routes)){

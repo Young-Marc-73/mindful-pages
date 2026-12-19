@@ -21,7 +21,7 @@ import { apps, bookPaths } from "./data/pages";
 import { BooksPage, BookPage, AppsPage, AppPage, AuthorPage, AppsGrid, Intro } from "./pages/Pages";
 
 export default function App({ path = typeof window === "undefined" ? "/" : window.location.pathname } = {}) {
-  const [showBar, setShowBar] = useState(true);
+  const [showBar, setShowBar] = useState(import.meta.env.VITE_PAUSE_PHOTO_GUIDE !== "true");
 
   path = path.replace(/\/$/, "") || "/";
   const journal = journals.find(j => bookPaths[j.id] === path);

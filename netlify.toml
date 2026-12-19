@@ -5,6 +5,8 @@
 
 [build.environment]
   NODE_VERSION = "20"
+  # Remove this line to restore the guide, banner and navigation links.
+  VITE_PAUSE_PHOTO_GUIDE = "true"
 
 # Dedicated routes are prerendered to dist/<route>/index.html.
 # Netlify serves those files directly; no SPA catch-all is needed.

@@ -4,6 +4,8 @@ import { Menu, X, Download } from "lucide-react";
 import Quill from "../brand/Quill";
 import { cn } from "../../lib/utils";
 
+const showPhotoGuide = import.meta.env.VITE_PAUSE_PHOTO_GUIDE !== "true";
+
 const links = [
   { label: "Skills & Plugins", href: "/#skills-and-plugins" },
   { label: "Books & Journals", href: "/books" },
@@ -64,13 +66,13 @@ export default function Navbar({ barVisible = false }) {
 
         {/* CTA */}
         <div className="flex items-center gap-2">
-          <a
+          {showPhotoGuide && (<a
             href="/photo-guide.pdf"
             className="btn-gold hidden px-5 py-2.5 text-sm sm:inline-flex"
           >
             <Download className="h-4 w-4" />
             Free photo guide
-          </a>
+          </a>)}
           <button
             onClick={() => setOpen((v) => !v)}
             className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-ink/10 text-ink md:hidden"
@@ -102,9 +104,9 @@ export default function Navbar({ barVisible = false }) {
                 {l.label}
               </a>
             ))}
-            <a href="/photo-guide.pdf" onClick={() => setOpen(false)} className="btn-gold mt-1 w-full">
+            {showPhotoGuide && (<a href="/photo-guide.pdf" onClick={() => setOpen(false)} className="btn-gold mt-1 w-full">
               <Download className="h-4 w-4" /> Free photo guide
-            </a>
+            </a>)}
           </motion.div>
         )}
       </AnimatePresence>
