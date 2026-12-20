@@ -35,6 +35,16 @@ function MugExample() {
       <div className="p-5 sm:p-7">
         <p className="kicker">Product Studio in action</p>
         <h2 id="mug-example" className="mt-3 font-serif text-3xl text-ink">Two phone photos, one mug</h2>
+        <div className="mt-5 grid grid-cols-2 gap-3">
+          <figure>
+            <img className="w-full rounded-xl" width="780" height="1040" src="/images/product-studio/mug-front.webp" alt="White mug standing on a metal countertop with a U.S. Navy emblem and a large handle on the right" />
+            <figcaption className="mt-2 text-sm text-charcoal-muted">Front view</figcaption>
+          </figure>
+          <figure>
+            <img className="w-full rounded-xl" width="780" height="1040" src="/images/product-studio/mug-detail.webp" alt="Second phone photo of the same mug showing the eagle, anchor and United States Navy lettering" />
+            <figcaption className="mt-2 text-sm text-charcoal-muted">Emblem detail</figcaption>
+          </figure>
+        </div>
         <h3 className="mt-5 font-semibold text-ink">Your rough notes</h3>
         <p className="mt-1 leading-relaxed">“One white mug. Navy emblem on the front. These are two photos of the same mug.”</p>
       </div>
