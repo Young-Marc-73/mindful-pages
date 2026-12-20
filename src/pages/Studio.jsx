@@ -1,3 +1,4 @@
+import MugGallery from './MugGallery';
 import {useEffect,useState} from 'react';
 import OrderDownload from '../components/OrderDownload';
 import {PurchaseBox} from './StrategicThinking';
@@ -118,6 +119,7 @@ export function Studio({path}){
     <p className="mt-3 leading-relaxed">{product.note}</p>
    </div><PurchaseBox item={product}/>
   </div>
+  {isStudio && <MugGallery />}
  </section>
 }
 export function StudioDownload({product}){const [session,setSession]=useState(''),[ready,setReady]=useState(false),[message,setMessage]=useState('Checking your order…');useEffect(()=>{let id='';try{id=sessionStorage.getItem('mp-'+product.slug+'-checkout')||'';}catch{}if(!id){setMessage('Your order reference is missing. Return from checkout or contact Marc with your receipt.');return;}setSession(id);fetch('/.netlify/functions/'+product.slug+'-download',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:id,action:'verify'})}).then(async r=>{const data=await r.json();if(!r.ok)throw new Error(data.message);setReady(true);setMessage('Order confirmed. Your download is ready.');}).catch(e=>setMessage(e.message));},[]);return <section className="container-page pb-20 max-w-3xl"><span className="kicker">Your download</span><h1 className="mt-6 text-5xl">Your {product.name} download</h1><p role="status" className="mt-6 text-lg">{message}</p>{ready&&<OrderDownload endpoint={'/.netlify/functions/'+product.slug+'-download'} session={session} label={'Download '+product.name} />}<p className="mt-6 text-charcoal-muted">Keep your order reference private. Extract the customer package ZIP and open 00-START-HERE.md before starting. If you need help, <a className="underline" href="/about-the-author#contact">contact Marc</a> with your receipt. Please do not purchase again.</p><a className="btn-ghost mt-6" href={product.path}>Return to product</a></section>}
