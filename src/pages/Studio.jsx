@@ -34,24 +34,28 @@ function MugExample() {
     <section aria-labelledby="mug-example" className="mt-9 overflow-hidden rounded-3xl border border-ink/10 bg-cream-soft">
       <div className="p-5 sm:p-7">
         <p className="kicker">Product Studio in action</p>
-        <h2 id="mug-example" className="mt-3 font-serif text-3xl text-ink">Two phone photos, one mug</h2>
+        <h2 id="mug-example" className="mt-3 font-serif text-3xl text-ink">One mug, before and after</h2>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <figure>
             <img className="w-full rounded-xl" width="780" height="1040" src="/images/product-studio/mug-front.webp" alt="White mug standing on a metal countertop with a U.S. Navy emblem and a large handle on the right" />
-            <figcaption className="mt-2 text-sm text-charcoal-muted">Front view</figcaption>
+            <figcaption className="mt-2 text-sm text-charcoal-muted">Original phone photo</figcaption>
           </figure>
           <figure>
-            <img className="w-full rounded-xl" width="780" height="1040" src="/images/product-studio/mug-detail.webp" alt="Second phone photo of the same mug showing the eagle, anchor and United States Navy lettering" />
-            <figcaption className="mt-2 text-sm text-charcoal-muted">Emblem detail</figcaption>
+            <img className="w-full rounded-xl" width="780" height="1040" src="/images/product-studio/mug-reflection.webp" alt="AI-styled white Navy mug against a dark blue background, reflected in a glossy tabletop" />
+            <figcaption className="mt-2 text-sm text-charcoal-muted">AI-generated result</figcaption>
           </figure>
         </div>
+        <div className="mt-5 rounded-xl border border-ink/10 bg-white/60 p-4">
+          <code className="font-semibold text-ink">/reflectionshot</code>
+          <p className="mt-2 leading-relaxed text-charcoal">Keep the mug and emblem intact. Replace the kitchen background with deep navy blue and place the mug on a glossy surface with a soft mirror reflection.</p>
+        </div>
         <h3 className="mt-5 font-semibold text-ink">Your rough notes</h3>
-        <p className="mt-1 leading-relaxed">“One white mug. Navy emblem on the front. These are two photos of the same mug.”</p>
+        <p className="mt-1 leading-relaxed">“One white mug. Navy emblem on the front. Large curved handle.”</p>
       </div>
       <div className="bg-ink p-5 text-cream sm:p-7">
         <p className="text-xs font-semibold uppercase tracking-widest text-gold-bright">Sample listing draft</p>
         <h3 className="my-3 font-serif text-2xl">White Coffee Mug with U.S. Navy Emblem</h3>
-        <p className="leading-relaxed">This white coffee mug has a large curved handle and a round United States Navy emblem. An eagle with outstretched wings sits above an anchor at the center of the design. Includes one mug, shown from two angles.</p>
+        <p className="leading-relaxed">This white coffee mug has a large curved handle and a round United States Navy emblem. An eagle with outstretched wings sits above an anchor at the center of the design. Includes one mug.</p>
         <dl className="mt-5">
           <div className="border-t border-cream/20 py-3">
             <dt className="font-semibold text-gold-bright">What a buyer still needs to know</dt>
