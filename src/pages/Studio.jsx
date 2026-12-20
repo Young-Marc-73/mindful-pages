@@ -5,7 +5,7 @@ import {productStudio,videoProducer} from '../commerce/strategicThinking';
 
 const kits = [
   {...productStudio,
-    headline:'Turn phone photos and rough notes into ready-to-publish product listings.',
+    headline:<>Turn phone photos and rough notes<br />Into ready-to-publish<br /><span className="text-gold-deep">Product listings</span></>,
     intro:'Upload a photo or even a whole batch of photos of what you make and share a few basic facts. Product Studio spots missing buyer details, plans your next shots, and drafts your shop copy—so you can review and publish with confidence.',
     summary:'An installable AI skill, a collection spreadsheet template and a quick-start guide.',
     features:[
@@ -95,7 +95,14 @@ export function Studio({path}){
  return <section className="container-page pb-20">
   <div className="grid items-start gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
    <div><span className="kicker">Mindful Pages · {product.name}</span>
-    <h1 className={isStudio ? "mt-5 font-serif text-4xl leading-tight text-ink sm:text-5xl" : "mt-5 font-serif text-5xl leading-tight sm:text-6xl"}>{product.headline}</h1>
+    {isStudio ? (
+      <div className="mt-5" style={{containerType:'inline-size'}}>
+        <h1 className="text-left text-2xl font-bold leading-[1.22] text-ink"
+          style={{fontFamily:'"Liberation Serif", "Times New Roman", Times, serif', fontSize:'clamp(1rem, 6.15cqw, 3rem)'}}>
+          {product.headline}
+        </h1>
+      </div>
+    ) : <h1 className="mt-5 font-serif text-5xl leading-tight sm:text-6xl">{product.headline}</h1>}
     <p className="mt-5 text-lg leading-relaxed text-charcoal">{product.intro}</p>
     <a href="#get-the-system" className="btn-primary mt-6 lg:hidden">Get {product.name} · $19</a>
     {isStudio ? <MugExample /> : <>
