@@ -5,13 +5,19 @@ import {productStudio,videoProducer} from '../commerce/strategicThinking';
 
 const kits = [
   {...productStudio,
-    headline:'Get your next product ready to list.',
-    intro:'Start with a phone photo and the facts you know. See which detail a buyer still needs, plan your next shot and draft a listing you can review.',
+    headline:'Turn phone photos and rough notes into ready-to-publish product listings.',
+    intro:'Upload a photo or even a whole batch of photos of what you make and share a few basic facts. Product Studio spots missing buyer details, plans your next shots, and drafts your shop copy—so you can review and publish with confidence.',
     summary:'An installable AI skill, a collection spreadsheet template and a quick-start guide.',
-    features:['Photo directions for light, scale and detail','Silent 12-second video plan','Etsy title, description, tags and social caption','Batch review with a sample to approve','Printable product records and a CSV register'],
-    prompt:'I sell one handmade blue mug. My photo shows two. What should I change before listing it?',
-    sample:[['Lead photo','Show one mug on a plain table. Leave enough room for the handle in the thumbnail.'],['Video','Show the mug for four seconds, turn it for four, then hold it for scale.'],['Copy','Handmade Blue Mug, Sold Individually. Measure capacity before adding it to the description.']],
-    note:'Bring several products in folders named by SKU. Review one draft before continuing. ZIP inventory and file exports need a compatible Python-enabled assistant. Image editing depends on your AI tools and limits. Store access is optional and depends on your connections. You approve any shop changes.'
+    features:[
+      'Photo directions for light, scale and detail',
+      'Silent 12-second video plan',
+      'Titles and descriptions for any shop, including Etsy, Shopify, Amazon, Amazon Handmade, eBay, Facebook Marketplace, TikTok Shop, WooCommerce, Big Cartel, Squarespace, Wix and your own website',
+      'Etsy tags and suggested attributes',
+      'Social captions for Instagram, Facebook, TikTok, Pinterest, LinkedIn and other channels',
+      'Batch review with a sample to approve',
+      'Printable product records and a CSV register'
+    ],
+    note:'You can bring several products in folders named by SKU. Review one draft before continuing. ZIP inventory and file exports need a compatible Python-enabled assistant. Image editing depends on your AI tools and limits. Store access is optional and depends on your connections. You approve any shop changes.'
   },
   {...videoProducer,
     headline:'Film once. Plan three edits.',
@@ -23,7 +29,51 @@ const kits = [
     note:'You record and edit the footage. Open Hook Studio in a browser with JavaScript enabled. Enter results yourself and export backups to keep your journal. The download includes planning tools and prompts. It does not include video rendering or automatic analytics.'
   }
 ];
+function MugExample() {
+  return (
+    <section aria-labelledby="mug-example" className="mt-9 overflow-hidden rounded-3xl border border-ink/10 bg-cream-soft">
+      <div className="p-5 sm:p-7">
+        <p className="kicker">Product Studio in action</p>
+        <h2 id="mug-example" className="mt-3 font-serif text-3xl text-ink">Two phone photos, one mug</h2>
+        <h3 className="mt-5 font-semibold text-ink">Your rough notes</h3>
+        <p className="mt-1 leading-relaxed">“One white mug. Navy emblem on the front. These are two photos of the same mug.”</p>
+      </div>
+      <div className="bg-ink p-5 text-cream sm:p-7">
+        <p className="text-xs font-semibold uppercase tracking-widest text-gold-bright">Sample listing draft</p>
+        <h3 className="my-3 font-serif text-2xl">White Coffee Mug with U.S. Navy Emblem</h3>
+        <p className="leading-relaxed">This white coffee mug has a large curved handle and a round United States Navy emblem. An eagle with outstretched wings sits above an anchor at the center of the design. Includes one mug, shown from two angles.</p>
+        <dl className="mt-5">
+          <div className="border-t border-cream/20 py-3">
+            <dt className="font-semibold text-gold-bright">What a buyer still needs to know</dt>
+            <dd className="mt-1 leading-relaxed">How many ounces does it hold? Are there any chips, stains or signs of wear inside the mug? Check these before publishing.</dd>
+          </div>
+          <div className="border-t border-cream/20 pt-3">
+            <dt className="font-semibold text-gold-bright">Your next shot</dt>
+            <dd className="mt-1 leading-relaxed">Move the mug off the reflective counter and onto a plain towel by a window. Shoot from just above the rim so buyers can see the inside, the emblem and the full handle in one photo.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+  );
+}
+
+function AIOptions() {
+  return (
+    <section aria-labelledby="ai-options" className="mt-8">
+      <h2 id="ai-options" className="font-serif text-2xl">Use Product Studio with your AI assistant</h2>
+      <p className="mt-3 leading-relaxed">You can use Product Studio with ChatGPT, Claude, Gemini Apps, Microsoft 365 Copilot Chat or Perplexity Computer when your account supports custom skills. You can also use the skill folder in Codex, Claude Code, Gemini CLI, GitHub Copilot, Cursor or Grok Build.</p>
+      <p className="mt-3 leading-relaxed">Extract the outer ZIP and open <code className="text-sm">00-START-HERE.md</code>. Your AI subscription and any external services are separate.</p>
+      <details className="mt-4 rounded-xl border border-ink/10 p-4">
+        <summary className="cursor-pointer font-semibold text-ink">Which file should I upload?</summary>
+        <p className="mt-3 leading-relaxed">For a skill ZIP upload in ChatGPT or Claude, choose the smaller ZIP inside your download. In Gemini Apps, you can select the extracted folder containing <code>SKILL.md</code>.</p>
+        <p className="mt-3 leading-relaxed">For Microsoft 365 Copilot Chat or Perplexity Computer, open the inner skill folder. Zip <code>SKILL.md</code> and its supporting folders together so the file is at the top of the ZIP. For other assistants, follow their instructions for importing a skill folder.</p>
+      </details>
+    </section>
+  );
+}
+
 export function Studio({path}){
+ const isStudio=path===productStudio.path;
  const product=kits.find(p=>[p.path,p.path+'/download',p.path+'/license'].includes(path));
  if(!product)return null;
  if(path.endsWith('/download'))return <StudioDownload product={product}/>;
@@ -31,9 +81,10 @@ export function Studio({path}){
  return <section className="container-page pb-20">
   <div className="grid items-start gap-10 lg:grid-cols-[1.15fr_.85fr] lg:gap-16">
    <div><span className="kicker">Mindful Pages · {product.name}</span>
-    <h1 className="mt-5 font-serif text-5xl leading-tight sm:text-6xl">{product.headline}</h1>
+    <h1 className={isStudio ? "mt-5 font-serif text-4xl leading-tight text-ink sm:text-5xl" : "mt-5 font-serif text-5xl leading-tight sm:text-6xl"}>{product.headline}</h1>
     <p className="mt-5 text-lg leading-relaxed text-charcoal">{product.intro}</p>
     <a href="#get-the-system" className="btn-primary mt-6 lg:hidden">Get {product.name} · $19</a>
+    {isStudio ? <MugExample /> : <>
     <div className="mt-8 rounded-3xl bg-ink p-7 text-cream">
      <p className="text-xs font-semibold uppercase tracking-widest text-gold-bright">Example request</p>
      <p className="my-5 font-serif text-2xl">“{product.prompt}”</p>
@@ -41,6 +92,8 @@ export function Studio({path}){
     </div>
     <h2 className="mt-8 font-serif text-2xl">Before you buy</h2>
     <p className="mt-3 leading-relaxed">You’ll need an AI account that supports custom skill uploads. Extract the outer ZIP and open 00-START-HERE.md. Your AI subscription and any external services are separate.</p>
+    </>}
+    {isStudio && <AIOptions />}
     <p className="mt-3 leading-relaxed">{product.note}</p>
    </div><PurchaseBox item={product}/>
   </div>

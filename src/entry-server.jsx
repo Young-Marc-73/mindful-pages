@@ -4,7 +4,7 @@ import { journals } from './data/journals';
 import { apps, bookPaths, pageMeta } from './data/pages';
 import { resources } from './pages/Resources';
 export const routes = {...pageMeta,
- '/product-studio': ['Product Studio', 'Prepare product photos, Etsy listing copy, a video plan and product records. $19 one-time download.'],
+ '/product-studio': ['Product Studio', 'Turn phone photos and rough notes into ready-to-publish product listings. Plan shots and draft shop copy for one item or a whole batch. $19 once.'],
  '/product-studio/download': ['Your Product Studio download','Retrieve your purchased package.'],
  '/product-studio/license': ['Product Studio license','Personal and internal business use.'],
  '/video-producer': ['Video Producer', 'Plan one shoot for three platforms with a camera card, edit map and 500 hook options. $19 one-time download.'],
